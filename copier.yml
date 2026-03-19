@@ -1,0 +1,83 @@
+# Project Information
+project_name:
+  type: str
+  help: Your project name
+
+project_description:
+  type: str
+  help: Your project description
+
+author_fullname:
+  type: str
+  help: Your full name
+  default: "{{ 'Doug Morand' }}"
+
+author_email:
+  type: str
+  help: Your email
+  default: "{{ 'dmorand@gmail.com' }}"
+
+author_username:
+  type: str
+  help: Your username (e.g. on GitHub)
+  default: dmorand17
+
+copyright_holder:
+  type: str
+  help: The name of the person/entity holding the copyright
+  default: "{{ author_fullname }}"
+
+license:
+  type: "str"
+  default: "MIT"
+  choices:
+    "MIT License": "MIT"
+    "ISC License": "ISC"
+
+module_name:
+  default: '{{ project_name|lower|replace("-", "_") }}'
+  help: 'Specify the name of the primary module within the package (often used in "import <module_name>"):'
+  type: str
+
+infrastructure_as_code:
+  type: "str"
+  default: "none"
+  choices:
+    "none": "none"
+    "Terraform": "terraform"
+    "AWS CDK": "cdk"
+
+enable_precommit:
+  type: "bool"
+  default: true
+  help: "Use pre-commit?"
+
+docker:
+    type: bool
+    help: |
+        Would you like to publish your project in a Docker container?
+        You should select this if you are making a service.
+
+# Copier Configuration
+_subdirectory: project
+
+_tasks:
+    # Initialize the git repository
+    - "git init --initial-branch=main"
+
+_skip_if_exists:
+    - README.md
+    - .gitignore
+    - .pre-commit-config.yaml
+    - pyproject.toml
+
+_message_after_copy: |
+
+    Your project "{{ project_name }}" has been created successfully!
+
+    There are a few more manual steps to finish the setup.
+
+    {%- if infrastructure_as_code == 'terraform' %}
+    Bootstrap the project with {{ infrastructure_as_code }}:
+      $ terraform init
+    {%- endif %}
